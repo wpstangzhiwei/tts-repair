@@ -6,7 +6,7 @@ chcp 936 >nul
 
 rem ====== 路径设置 ======
 set "BASE_DIR=%~dp0"
-set "WIN7_DIR=%BASE_DIR%"
+for %%I in ("%BASE_DIR%..\") do set "WIN7_DIR=%%~fI"
 set "LOG_SRC=%WIN7_DIR%logs"
 set "OUT_ROOT=%WIN7_DIR%diag"
 set "TS=%date:~0,4%%date:~5,2%%date:~8,2%_%time:~0,2%%time:~3,2%%time:~6,2%"
@@ -14,6 +14,9 @@ set "TS=%TS: =0%"
 set "OUT_DIR=%OUT_ROOT%\diag_%TS%"
 set "OUT_TXT=%OUT_DIR%\collect.txt"
 set "OUT_CMD=%OUT_DIR%\cmd-output.txt"
+set "SPEECH_BASE=%CommonProgramFiles%\Microsoft Shared\Speech"
+if exist "%CommonProgramFiles(x86)%\Microsoft Shared\Speech\" set "SPEECH_BASE=%CommonProgramFiles(x86)%\Microsoft Shared\Speech"
+set "TOKEN_DIR=%SPEECH_BASE%\Tokens\TTS_MS_zh-CN_HuiHui_11.0"
 
 if not exist "%OUT_ROOT%" mkdir "%OUT_ROOT%" >nul 2>&1
 mkdir "%OUT_DIR%" >nul 2>&1
@@ -60,6 +63,12 @@ rem ====== .NET ======
   echo [HKLM\SOFTWARE\Wow6432Node\Microsoft\NET Framework Setup\NDP\v4\Full]
   reg query "HKLM\SOFTWARE\Wow6432Node\Microsoft\NET Framework Setup\NDP\v4\Full" /v Release
   echo.
+  echo [HKLM\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Client]
+  reg query "HKLM\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Client" /v Version
+  echo.
+  echo [HKLM\SOFTWARE\Wow6432Node\Microsoft\NET Framework Setup\NDP\v4\Client]
+  reg query "HKLM\SOFTWARE\Wow6432Node\Microsoft\NET Framework Setup\NDP\v4\Client" /v Version
+  echo.
 ) >> "%OUT_TXT%" 2>&1
 
 rem ====== 关键注册表（Runtime + TTS + SAPI mapping） ======
@@ -87,12 +96,15 @@ rem ====== 关键注册表（Runtime + TTS + SAPI mapping） ======
 rem ====== 文件存在性 ======
 (
   echo ===== FILE CHECK =====
-  if exist "C:\Program Files (x86)\Common Files\Microsoft Shared\Speech\Microsoft.Speech.dll" (
+  echo [Speech Base]
+  echo %SPEECH_BASE%
+  echo.
+  if exist "%SPEECH_BASE%\Microsoft.Speech.dll" (
     echo FOUND: Microsoft.Speech.dll
   ) else (
     echo MISSING: Microsoft.Speech.dll
   )
-  if exist "C:\Program Files (x86)\Common Files\Microsoft Shared\Speech\Tokens\TTS_MS_zh-CN_HuiHui_11.0\" (
+  if exist "%TOKEN_DIR%\" (
     echo FOUND: TTS token folder
   ) else (
     echo MISSING: TTS token folder
