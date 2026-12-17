@@ -2,7 +2,7 @@
 setlocal EnableExtensions EnableDelayedExpansion
 
 title Win7 TTS Repair - Diagnostic Collector
-chcp 936 >nul
+rem Keep system default code page to avoid "Invalid code page" on non-CJK Win7.
 
 rem ====== 路径设置 ======
 set "BASE_DIR=%~dp0"
@@ -28,8 +28,8 @@ echo ScriptDir: %WIN7_DIR% >> "%OUT_TXT%"
 echo ============================================== >> "%OUT_TXT%"
 echo. >> "%OUT_TXT%"
 
-echo [INFO] 开始采集，输出目录: "%OUT_DIR%"
-echo [INFO] 请稍候...
+echo [INFO] Collecting diagnostics to: "%OUT_DIR%"
+echo [INFO] Please wait...
 
 rem ====== 基础环境 ======
 (
@@ -114,7 +114,7 @@ rem ====== 文件存在性 ======
 
 rem ====== 尝试复现（可选） ======
 echo.
-set /p RUN_REPRO=是否现在复现一次 tts-repair.bat zh-CN HuiHui ? (Y/N): 
+set /p RUN_REPRO=Run tts-repair.bat zh-CN HuiHui now? (Y/N): 
 if /I "%RUN_REPRO%"=="Y" (
   echo ===== REPRO START ===== >> "%OUT_TXT%"
   echo CMD: tts-repair.bat zh-CN HuiHui >> "%OUT_TXT%"
@@ -137,9 +137,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
 
 if "%ERRORLEVEL%"=="0" (
   echo [OK] 采集完成: "%ZIP_PATH%"
-  echo [OK] 请把这个 zip 发给开发排查。
+  echo [OK] Please send this zip file for analysis.
 ) else (
-  echo [WARN] 自动打包失败，请手动打包目录: "%OUT_DIR%"
+  echo [WARN] Auto zip failed. Please zip this folder manually: "%OUT_DIR%"
 )
 
 echo.
